@@ -21,6 +21,7 @@ export function StudySession() {
   const { sessionState, startSession, flipCard, rateCard, resetSession } = useStudy();
   const { fetchCards } = useDecks();
   const [initializing, setInitializing] = useState(true);
+  const [restartCount, setRestartCount] = useState(0);
 
   useEffect(() => {
     document.documentElement.classList.toggle('dark', theme === 'dark');
@@ -29,6 +30,7 @@ export function StudySession() {
   useEffect(() => {
     const init = async () => {
       if (!deckId) return;
+      setInitializing(true);
       const cards = await fetchCards(deckId);
 
       // For review mode, filter to only due cards
@@ -45,7 +47,7 @@ export function StudySession() {
       setInitializing(false);
     };
     init();
-  }, [deckId, mode]);
+  }, [deckId, mode, restartCount]);
 
   const handleRate = async (quality: StudyQuality) => {
     await rateCard(quality);
@@ -74,7 +76,7 @@ export function StudySession() {
         deck={sessionState.deck}
         onRestart={() => {
           resetSession();
-          if (deckId) navigate(`/study/${deckId}`);
+          setRestartCount((c) => c + 1);
         }}
         onExit={handleExit}
       />
