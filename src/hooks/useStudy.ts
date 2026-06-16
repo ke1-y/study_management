@@ -13,6 +13,8 @@ const initialState: StudySessionState = {
   results: [],
   isComplete: false,
   startTime: null,
+  variationMode: false,
+  cardVariations: {},
 };
 
 export function useStudy() {
@@ -22,7 +24,12 @@ export function useStudy() {
   const cardStartTimeRef = useRef<Date>(new Date());
 
   const startSession = useCallback(
-    async (deckId: string, cards: Card[], mode: 'flashcard' | 'review' = 'flashcard') => {
+    async (
+      deckId: string,
+      cards: Card[],
+      mode: 'flashcard' | 'review' = 'flashcard',
+      variations: Record<string, string> = {}
+    ) => {
       if (!user || cards.length === 0) return;
 
       // Filter due cards for review mode
@@ -69,6 +76,8 @@ export function useStudy() {
         results: [],
         isComplete: false,
         startTime: startTimeRef.current,
+        variationMode: Object.keys(variations).length > 0,
+        cardVariations: variations,
       });
     },
     [user]

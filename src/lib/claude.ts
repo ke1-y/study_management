@@ -145,6 +145,48 @@ EFの説明:
 }
 
 /**
+ * Generate varied versions of card fronts to prevent rote memorization
+ * Sends all cards in one API call for efficiency
+ */
+export async function generateCardVariations(
+  cards: Array<{ id: string; front: string }>,
+  deckTitle: string
+): Promise<Record<string, string>> {
+  const cardList = cards
+    .map((c, i) => `${i + 1}. [ID:${c.id}] ${c.front}`)
+    .join('\n');
+
+  const prompt = `あなたは教育の専門家です。以下のフラッシュカードの問題文を、意味・難易度は同じままで表現だけを少し変えてください。丸暗記を防ぎ、概念の本質的な理解を促すためのバリエーションです。
+
+デッキ名: ${deckTitle}
+
+問題リスト:
+${cardList}
+
+以下のJSON形式のみで返してください（説明文は不要）:
+{
+  "カードID": "バリエーション問題文",
+  "カードID": "バリエーション問題文"
+}
+
+ルール:
+- 意味・難易度は元の問題と全く同じにすること
+- 言い回し・語順・表現方法だけを変える
+- 元の問題文をそのままコピーしない
+- 計算問題の場合は数値を変え、答えが正しく導けることを自分で検算してから出力すること
+- 言語は元の言語のまま`;
+
+  const responseText = await callClaude([{ role: 'user', content: prompt }], 2048);
+
+  const jsonMatch = responseText.match(/\{[\s\S]*\}/);
+  if (!jsonMatch) {
+    throw new Error('Failed to parse card variations response');
+  }
+
+  return JSON.parse(jsonMatch[0]) as Record<string, string>;
+}
+
+/**
  * Get study advice based on performance
  */
 export async function getStudyAdvice(

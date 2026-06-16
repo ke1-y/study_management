@@ -5,9 +5,10 @@ interface FlashCardProps {
   card: Card;
   isFlipped: boolean;
   onFlip: () => void;
+  variationFront?: string; // AIバリエーション問題文（あれば使用）
 }
 
-export function FlashCard({ card, isFlipped, onFlip }: FlashCardProps) {
+export function FlashCard({ card, isFlipped, onFlip, variationFront }: FlashCardProps) {
   const [animating, setAnimating] = useState(false);
 
   // Reset animation state when card changes
@@ -43,10 +44,10 @@ export function FlashCard({ card, isFlipped, onFlip }: FlashCardProps) {
           style={{ backfaceVisibility: 'hidden' }}
         >
           <div className="text-xs font-semibold text-primary-400 dark:text-primary-600 uppercase tracking-widest mb-6">
-            問 題
+            {variationFront ? '🔀 問 題' : '問 題'}
           </div>
           <p className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white leading-relaxed">
-            {card.front}
+            {variationFront ?? card.front}
           </p>
           <div className="absolute bottom-5 text-xs text-gray-300 dark:text-gray-700">
             タップして答えを確認

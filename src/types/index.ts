@@ -105,6 +105,8 @@ export interface StudySessionState {
   results: StudyResult[];
   isComplete: boolean;
   startTime: Date | null;
+  variationMode: boolean;
+  cardVariations: Record<string, string>; // card.id -> varied front text
 }
 
 export interface StudyResult {
